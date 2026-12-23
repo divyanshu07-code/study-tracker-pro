@@ -4,581 +4,137 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Tracker Pro</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Inter', system-ui, -apple-system, Arial, sans-serif;
-    }
-
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 20px 40px rgba(15, 23, 42, 0.04);
-      --green: #10b981;
-      --red: #f43f5e;
-      --blue: #3b82f6;
-      --orange: #f97316;
-      --purple: #8b5cf6;
-      --btn-primary-bg: #0f172a;
-      --btn-primary-text: #ffffff;
-      --kanban-bg: #f8fafc;
-      --accent: rgba(59, 130, 246, 0.1);
-      --drag-over: rgba(59, 130, 246, 0.05);
-    }
-
-    body.dark {
-      --bg: #030712;
-      --card: #0b0f19;
-      --text: #f3f4f6;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --btn-primary-bg: #f3f4f6;
-      --btn-primary-text: #030712;
-      --kanban-bg: #070a13;
-      --accent: rgba(59, 130, 246, 0.2);
-      --drag-over: rgba(243, 244, 246, 0.05);
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      transition: background 0.3s, color 0.3s;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .container {
-      max-width: 1750px;
-      margin: auto;
-      padding: 40px 30px;
-    }
-
-    .glow-bg {
-      position: absolute;
-      top: -10%;
-      right: -5%;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, rgba(0,0,0,0) 70%);
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 40px;
-      flex-wrap: wrap;
-      gap: 20px;
-    }
-
-    .logo h1 {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: -2px;
-      background: linear-gradient(135deg, var(--text) 60%, var(--blue));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .logo p {
-      color: var(--muted);
-      margin-top: 4px;
-      font-size: 15px;
-      font-weight: 500;
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: none;
-      padding: 12px 22px;
-      border-radius: 16px;
-      cursor: pointer;
-      font-weight: 700;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.04);
-      border-color: var(--muted);
-    }
-
-    .btn.active {
-      background: var(--blue);
-      color: white;
-      border-color: var(--blue);
-    }
-
-    .primary {
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
-      border: none;
-    }
-
-    .dashboard {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 24px;
-      margin-bottom: 40px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 28px;
-      padding: 28px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 4px;
-    }
-
-    .card.blue-deck::before { background: var(--blue); }
-    .card.green-deck::before { background: var(--green); }
-    .card.purple-deck::before { background: var(--purple); }
-    .card.orange-deck::before { background: var(--orange); }
-
-    .card-title {
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 700;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .card-value {
-      font-size: 44px;
-      font-weight: 900;
-      letter-spacing: -1px;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 2.5fr 1fr;
-      gap: 30px;
-    }
-
-    .main-panel, .side-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 30px;
-    }
-
-    .panel {
-      background: var(--card);
-      border-radius: 32px;
-      padding: 30px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .panel h2 {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 20px;
-    }
-
-    .inputs {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr 0.8fr auto;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    input, select {
-      padding: 16px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      outline: none;
-      font-size: 14px;
-      font-weight: 600;
-      transition: all 0.2s;
-      width: 100%;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--blue);
-      background: var(--card);
-      box-shadow: 0 0 0 4px var(--accent);
-    }
-
-    .filter-toolbar {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-
-    .filter-toolbar select, .filter-toolbar input {
-      padding: 10px 14px;
-      font-size: 13px;
-      border-radius: 12px;
-      width: auto;
-    }
-
-    .view-container {
-      min-height: 250px;
-    }
-
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .kanban-board {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .kanban-col {
-      background: var(--kanban-bg);
-      border-radius: 24px;
-      padding: 20px;
-      min-height: 500px;
-      border: 1px solid var(--border);
-      transition: background 0.2s, border-color 0.2s;
-    }
-
-    .kanban-col.drag-over {
-      background: var(--drag-over);
-      border-color: var(--blue);
-    }
-
-    .kanban-col h3 {
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .kanban-col h3 span {
-      background: var(--border);
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 12px;
-    }
-
-    .kanban-cards {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 420px;
-    }
-
-    .task {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: grab;
-      position: relative;
-    }
-
-    .task:active { cursor: grabbing; }
-    .task.dragging { opacity: 0.4; transform: scale(0.98); }
-
-    .task-row-main {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 15px;
-    }
-
-    .task-title { font-size: 17px; font-weight: 700; line-height: 1.4; }
-    .completed .task-title { text-decoration: line-through; opacity: 0.4; }
-
-    .meta {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .tags { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tag { padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: capitalize; }
-
-    .high { background: #fee2e2; color: #b91c1c; }
-    body.dark .high { background: rgba(239, 68, 68, 0.15); color: #f87171; }
-    .medium { background: #fef3c7; color: #92400e; }
-    body.dark .medium { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-    .low { background: #dcfce7; color: #166534; }
-    body.dark .low { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-
-    .time-budget-bar { width: 100%; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 4px; }
-    .time-budget-fill { height: 100%; background: var(--purple); width: 0%; transition: width 0.3s; }
-
-    .subtask-wrapper { background: var(--bg); padding: 12px 16px; border-radius: 16px; margin-top: 4px; }
-    .subtask-item { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; font-weight: 600; }
-    .subtask-item input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
-    .subtask-input-group { display: flex; gap: 8px; margin-top: 8px; }
-    .subtask-input-group input { padding: 8px 12px; font-size: 12px; border-radius: 10px; width: 100%; }
-
-    .task-buttons { display: flex; gap: 8px; justify-content: flex-end; width: 100%; }
-    .task-buttons button { border: none; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 13px; }
-    .complete-btn { background: var(--blue); color: white; }
-    .delete-btn { background: var(--red); color: white; }
-
-    .progress { margin-top: 30px; }
-    .progress-bg { width: 100%; height: 16px; background: var(--border); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), #06b6d4); transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
-
-    .timer-container { position: relative; width: 220px; height: 220px; margin: 25px auto; }
-    .timer-svg { transform: rotate(-90deg); width: 100%; height: 100%; }
-    .timer-circle-bg { fill: none; stroke: var(--border); stroke-width: 10; }
-    .timer-circle-prog { fill: none; stroke: var(--blue); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 565; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
-    .timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 44px; font-weight: 900; letter-spacing: -1px; }
-
-    .pomodoro-modes { display: flex; justify-content: center; gap: 8px; margin-bottom: 25px; flex-wrap: wrap; }
-    .mode-btn { padding: 8px 14px; font-size: 12px; border-radius: 20px; }
-    .mode-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
-
-    .timer-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; font-size: 13px; font-weight: 600; color: var(--muted); align-items: flex-start; padding-left: 10px; width: 100%; }
-    .volume-control { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 5px; }
-    .volume-control input[type="range"] { flex: 1; cursor: pointer; }
-    #visualizer { width: 100%; height: 40px; background: var(--bg); border-radius: 12px; margin-top: 10px; }
-
-    .heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-    .box { aspect-ratio: 1; border-radius: 8px; transition: transform 0.2s; cursor: pointer; }
-    .box:hover { transform: scale(1.15); z-index: 2; }
-    .level0 { background: var(--border); }
-    .level1 { background: #bbf7d0; }
-    .level2 { background: #4ade80; }
-    .level3 { background: #10b981; }
-
-    .toast { position: fixed; bottom: 30px; right: 30px; background: #0f172a; color: white; padding: 16px 24px; border-radius: 20px; opacity: 0; transform: translateY(20px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2000; border: 1px solid #334155; font-weight: 700; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
-    body.dark .toast { background: #f3f4f6; color: #030712; }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    .chart-container { width: 100%; position: relative; }
-    canvas#chart { width: 100%; height: 300px; background: var(--kanban-bg); border-radius: 24px; padding: 20px; border: 1px solid var(--border); }
-
-    .history-item { padding: 14px; border-radius: 18px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px; font-size: 14px; font-weight: 600; }
-    .file-input-wrapper { position: relative; overflow: hidden; display: inline-block; }
-    .file-input-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; }
-
-    @media(max-width: 1400px) { .layout { grid-template-columns: 1fr; } }
-    @media(max-width: 950px) { .inputs { grid-template-columns: 1fr; } .kanban-board { grid-template-columns: 1fr; } }
-  </style>
+<title>Study Tracker Pro · Study workspace</title>
+<meta name="description" content="Plan study tasks, focus sessions, and review your progress in one workspace.">
+<meta name="theme-color" content="#f7f5ed">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="dark">
-
-  <div class="glow-bg"></div>
-  <div class="toast" id="toast"></div>
+<body>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="container">
-    <div class="topbar">
+    <header class="topbar">
       <div class="logo">
         <h1>Study Tracker Pro</h1>
-        <p>Smart Study Management System</p>
+        <p>Your study desk</p>
       </div>
-      <div class="top-actions">
-        <button class="btn" onclick="toggleTheme()">🌓 Theme Engine</button>
-        <button class="btn" onclick="exportCSV()">📊 Export CSV Matrix</button>
-        <button class="btn" onclick="exportJSON()">💾 Backup Config JSON</button>
-        <div class="file-input-wrapper">
-          <button class="btn">📂 Restore Config</button>
-          <input type="file" id="importFile" onchange="importJSON(event)">
-        </div>
+      <div class="top-actions" aria-label="Workspace actions">
+        <button class="btn btn--quiet" type="button" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark theme">Use dark theme</button>
+        <button class="btn btn--quiet" type="button" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn--quiet" type="button" onclick="exportJSON()">Back up data</button>
+        <label class="file-input-wrapper">
+          <span class="btn btn--quiet">Restore data</span>
+          <input type="file" id="importFile" accept="application/json,.json" onchange="importJSON(event)" aria-label="Restore study data from a JSON file">
+        </label>
       </div>
-    </div>
+    </header>
 
-    <div class="dashboard">
-      <div class="card blue-deck">
-        <div class="card-title">Total Tasks</div>
-        <div class="card-value" id="totalTasks">0</div>
-      </div>
-      <div class="card green-deck">
-        <div class="card-title">Completed Tasks</div>
-        <div class="card-value" id="completedTasks">0</div>
-      </div>
-      <div class="card purple-deck">
-        <div class="card-title">Study Sessions</div>
-        <div class="card-value" id="sessions">0</div>
-      </div>
-      <div class="card orange-deck">
-        <div class="card-title">Productivity</div>
-        <div class="card-value" id="productivity">0%</div>
-      </div>
-    </div>
+    <section class="summary" aria-label="Study overview">
+      <div class="metric"><span class="metric-label">Total tasks</span><strong class="metric-value" id="totalTasks">0</strong></div>
+      <div class="metric"><span class="metric-label">Completed</span><strong class="metric-value" id="completedTasks">0</strong></div>
+      <div class="metric"><span class="metric-label">Study sessions</span><strong class="metric-value" id="sessions">0</strong></div>
+      <div class="metric"><span class="metric-label">Task completion</span><strong class="metric-value" id="productivity">0%</strong></div>
+    </section>
 
-    <div class="layout">
+    <main class="layout">
       <div class="main-panel">
-        <div class="panel">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap:15px;">
-            <h2>Task Manager</h2>
-            <div>
-              <button class="btn active" style="padding: 6px 14px; font-size:12px; border-radius:20px;" id="listViewBtn" onclick="switchView('list')">List View</button>
-              <button class="btn" style="padding: 6px 14px; font-size:12px; border-radius:20px;" id="kanbanViewBtn" onclick="switchView('kanban')">Kanban Board</button>
+        <section class="panel task-panel" aria-labelledby="taskHeading">
+          <div class="panel-heading">
+            <div><h2 id="taskHeading">Tasks</h2><p>Keep the next step clear</p></div>
+            <div class="view-switch" role="group" aria-label="Task view">
+              <button class="btn active" type="button" id="listViewBtn" onclick="switchView('list')" aria-pressed="true">List</button>
+              <button class="btn" type="button" id="kanbanViewBtn" onclick="switchView('kanban')" aria-pressed="false">Board</button>
             </div>
           </div>
-          
-          <div class="inputs">
-            <input type="text" id="taskInput" placeholder="Enter task name...">
-            <input type="date" id="dueDate">
-            <input type="text" id="subject" placeholder="Subject">
-            <select id="priority">
-              <option value="low">Low Priority</option>
-              <option value="medium" selected>Medium Priority</option>
-              <option value="high">High Priority</option>
-            </select>
-            <input type="number" id="estimatedPomos" min="1" max="10" value="1" placeholder="Est. Pomos">
-            <button class="btn primary" onclick="addTask()">Add Task</button>
+
+          <div class="inputs" aria-label="Add a study task">
+            <label class="field" for="taskInput">Task<input type="text" id="taskInput" name="task" placeholder="Add a study task" autocomplete="off" aria-label="Task name"></label>
+            <label class="field" for="dueDate">Due date<input type="date" id="dueDate" name="dueDate" aria-label="Due date"></label>
+            <label class="field" for="subject">Subject<input type="text" id="subject" name="subject" placeholder="Subject" autocomplete="off" aria-label="Subject"></label>
+            <label class="field" for="priority">Priority<select id="priority" name="priority" aria-label="Priority">
+              <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option>
+            </select></label>
+            <label class="field" for="estimatedPomos">Focus sets<input type="number" id="estimatedPomos" name="estimatedPomos" min="1" max="10" value="1" inputmode="numeric" aria-label="Estimated focus sets"></label>
+            <button class="btn btn--primary" type="button" onclick="addTask()">Add task</button>
           </div>
 
-          <div class="filter-toolbar">
-            <input type="text" id="searchInput" placeholder="Search tasks..." onkeyup="renderTasks()" style="flex:2;">
-            <select id="filterSubject" onchange="renderTasks()">
-              <option value="all">All Subjects</option>
-            </select>
+          <div class="filter-toolbar" aria-label="Filter and sort tasks">
+            <label class="visually-hidden" for="searchInput">Search tasks</label>
+            <input type="search" id="searchInput" placeholder="Search tasks" onkeyup="renderTasks()" aria-label="Search tasks">
+            <label class="visually-hidden" for="filterSubject">Filter by subject</label>
+            <select id="filterSubject" onchange="renderTasks()"><option value="all">All subjects</option></select>
+            <label class="visually-hidden" for="filterPriority">Filter by priority</label>
             <select id="filterPriority" onchange="renderTasks()">
-              <option value="all">All Priorities</option>
-              <option value="low">Low Level</option>
-              <option value="medium">Medium Level</option>
-              <option value="high">High Level</option>
+              <option value="all">All priorities</option><option value="low">Low priority</option><option value="medium">Medium priority</option><option value="high">High priority</option>
             </select>
+            <label class="visually-hidden" for="sortCriteria">Sort tasks</label>
             <select id="sortCriteria" onchange="renderTasks()">
-              <option value="none">No Sorting</option>
-              <option value="date">Sort by Due Date</option>
-              <option value="priority">Sort by Priority</option>
+              <option value="none">Sort: default</option><option value="date">Sort: due date</option><option value="priority">Sort: priority</option>
             </select>
           </div>
-          
-          <div class="view-container" id="viewContainer"></div>
 
-          <div class="progress">
-            <div class="progress-bg">
-              <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <p style="margin-top:12px; color:var(--muted); font-size: 14px; font-weight: 700;">
-              Overall Progress: <span id="progressText">0%</span>
-            </p>
-          </div>
-        </div>
+          <div class="view-container" id="viewContainer" role="region" aria-label="Study tasks"></div>
 
-        <div class="panel">
-          <h2>Study Activity Heatmap</h2>
-          <div style="margin-bottom: 15px; font-size: 12px; color: var(--muted); font-weight: 600; margin-top:5px;">
-            Heat Density Keys: <span style="color:var(--border)">■</span> 0 Units Logged | <span style="color:#bbf7d0">■</span> 1-2 Units | <span style="color:#4ade80">■</span> 3-4 Units | <span style="color:#10b981">■</span> 5+ Run Clusters
+          <div class="progress" aria-label="Task completion progress">
+            <div class="progress-bg" role="progressbar" aria-label="Overall task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+            <p class="progress-copy"><span>Overall progress</span><strong id="progressText">0%</strong></p>
           </div>
-          <div class="heatmap" id="heatmap"></div>
-        </div>
+        </section>
 
-        <div class="panel" id="chartParentContainer">
-          <h2>Weekly Study Analytics</h2>
-          <div class="chart-container">
-            <canvas id="chart"></canvas>
+        <section class="panel activity-panel" aria-labelledby="heatmapHeading">
+          <div class="panel-heading"><div><h2 id="heatmapHeading">Task activity</h2><p>Completions over the past five weeks</p></div></div>
+          <div class="activity-legend" aria-label="Completed task count legend">
+            <span class="legend-item"><i class="legend-swatch"></i>0</span><span class="legend-item"><i class="legend-swatch level1"></i>1 to 2</span><span class="legend-item"><i class="legend-swatch level2"></i>3 to 4</span><span class="legend-item"><i class="legend-swatch level3"></i>5 or more</span>
           </div>
-        </div>
+          <div class="heatmap" id="heatmap" role="img" aria-label="Completed tasks for each of the past 35 days"></div>
+        </section>
+
+        <section class="panel chart-panel" id="chartParentContainer" aria-labelledby="chartHeading">
+          <div class="panel-heading"><div><h2 id="chartHeading">Completions this week</h2><p>Tasks completed by day</p></div></div>
+          <div class="chart-container"><canvas id="chart" role="img" aria-label="Task completion chart for the last seven days"></canvas></div>
+        </section>
       </div>
 
-      <div class="side-panel">
-        <div class="panel" style="text-align: center;">
-          <h2>Pomodoro Timer</h2>
-          
-          <div class="pomodoro-modes" style="margin-top: 15px;">
-            <button class="btn mode-btn active" id="mode-work" onclick="setTimerMode('work')">Work Cycle</button>
-            <button class="btn mode-btn" id="mode-short" onclick="setTimerMode('short')">Short Break</button>
-            <button class="btn mode-btn" id="mode-long" onclick="setTimerMode('long')">Long Break</button>
+      <aside class="side-panel" aria-label="Focus tools and study history">
+        <section class="panel timer-panel" aria-labelledby="timerHeading">
+          <div class="vanta-scene" data-vanta-scene aria-hidden="true"></div>
+          <div class="panel-heading"><div><h2 id="timerHeading">Focus timer</h2><p>Choose a cycle and begin</p></div></div>
+          <div class="pomodoro-modes" role="group" aria-label="Timer mode">
+            <button class="mode-btn active" type="button" id="mode-work" onclick="setTimerMode('work')" aria-pressed="true">Focus</button>
+            <button class="mode-btn" type="button" id="mode-short" onclick="setTimerMode('short')" aria-pressed="false">Short break</button>
+            <button class="mode-btn" type="button" id="mode-long" onclick="setTimerMode('long')" aria-pressed="false">Long break</button>
           </div>
-
-          <div class="timer-options">
-            <label><input type="checkbox" id="soundToggle" checked> Sound Alerts</label>
-            <label style="margin-top:5px; display:inline-block; width: 100%; text-align: left;">
-              📻 Background Sounds:
-              <select id="ambientSound" onchange="toggleAmbientNoise()" style="padding:4px 8px; font-size:11px; margin-left:5px; border-radius:8px; width: auto; display: inline-block;">
-                <option value="none">Disabled</option>
-                <option value="white">White Noise</option>
-                <option value="pink">Pink Noise</option>
-                <option value="osc">Focus Tone</option>
-              </select>
-            </label>
-            <div class="volume-control">
-              <span>🔈</span>
-              <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.3" oninput="updateVolume()">
-              <span>🔊</span>
-            </div>
-            <canvas id="visualizer" width="300" height="40"></canvas>
-          </div>
-
           <div class="timer-container">
-            <svg class="timer-svg">
+            <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
               <circle class="timer-circle-bg" cx="110" cy="110" r="90"></circle>
               <circle class="timer-circle-prog" id="timerCircle" cx="110" cy="110" r="90"></circle>
             </svg>
-            <div class="timer" id="timer">25:00</div>
+            <div class="timer" id="timer" role="timer" aria-live="off" aria-atomic="true">25:00</div>
           </div>
-
-          <div class="timer-buttons" style="display: flex; gap: 8px; justify-content: center;">
-            <button class="btn primary" onclick="startTimer()">Start</button>
-            <button class="btn" onclick="pauseTimer()">Pause</button>
-            <button class="btn" onclick="resetTimer()">Reset</button>
+          <div class="timer-buttons">
+            <button class="btn" type="button" onclick="startTimer()">Start</button>
+            <button class="btn" type="button" onclick="pauseTimer()">Pause</button>
+            <button class="btn" type="button" onclick="resetTimer()">Reset</button>
           </div>
-        </div>
+          <div class="timer-options">
+            <label><input type="checkbox" id="soundToggle" checked> Sound alerts</label>
+            <label for="ambientSound">Background sound<select id="ambientSound" onchange="toggleAmbientNoise()">
+              <option value="none">Off</option><option value="white">White noise</option><option value="pink">Pink noise</option><option value="osc">Focus tone</option>
+            </select></label>
+            <div class="volume-control"><span>Quiet</span><input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.3" oninput="updateVolume()" aria-label="Ambient sound volume"><span>Full</span></div>
+            <canvas id="visualizer" width="300" height="40" aria-hidden="true"></canvas>
+          </div>
+        </section>
 
-        <div class="panel">
-          <h2>Study Insights</h2>
-          <div class="insight" id="insight" style="font-weight:600; line-height:1.6;">Aggregating cluster history configurations...</div>
-        </div>
-
-        <div class="panel">
-          <h2>Daily Motivation</h2>
-          <div class="quote" id="quote" style="font-style: italic; font-weight:600; line-height:1.6;"></div>
-        </div>
-
-        <div class="panel">
-          <h2>Recent Activity</h2>
-          <div id="history"></div>
-        </div>
-      </div>
-    </div>
+        <section class="panel insight-panel" aria-labelledby="insightHeading"><div class="panel-heading"><div><h2 id="insightHeading">Study insight</h2></div></div><div class="insight" id="insight" aria-live="polite">Add a task to see your study pattern.</div></section>
+        <section class="panel quote-panel" aria-labelledby="quoteHeading"><div class="panel-heading"><div><h2 id="quoteHeading">A note for today</h2></div></div><div class="quote" id="quote"></div></section>
+        <section class="panel history-panel" aria-labelledby="historyHeading"><div class="panel-heading"><div><h2 id="historyHeading">Recent activity</h2></div></div><div class="history-list" id="history"></div></section>
+      </aside>
+    </main>
   </div>
 
   <script>
@@ -602,17 +158,108 @@
     let visualizerAnim = null;
 
     const quotes = [
-      "Discipline automatically generates long-term mechanical freedom.",
-      "Marginal architectural iteration compounds daily across datasets.",
-      "Consistency reliably overpowers erratic motivation vectors.",
-      "Isolate active criteria dependencies. Process focused data streams only."
+      "A small, focused session is still progress.",
+      "Choose one task and give it your attention.",
+      "Make the next step clear, then begin.",
+      "A steady rhythm leaves room to learn."
     ];
     document.getElementById("quote").innerText = quotes[Math.floor(Math.random() * quotes.length)];
 
-    const colors = ["#dbeafe", "#dcfce7", "#fce7f3", "#ede9fe", "#fef3c7", "#fee2e2"];
-    const textColors = ["#1d4ed8", "#166534", "#be185d", "#6d28d9", "#92400e", "#b91c1c"];
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function safeId(value, prefix) {
+      return typeof value === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(value)
+        ? value
+        : `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function normalizeTaskRecords(records) {
+      if (!Array.isArray(records)) return [];
+      const usedTaskIds = new Set();
+      return records.slice(0, 10000).map((record, index) => {
+        const task = normalizeTaskRecord(record, index);
+        if (!task || !task.text.trim()) return null;
+        if (usedTaskIds.has(task.id)) task.id = safeId(null, `task_${index}`);
+        usedTaskIds.add(task.id);
+        const usedSubtaskIds = new Set();
+        task.subtasks.forEach((subtask, subIndex) => {
+          if (usedSubtaskIds.has(subtask.id)) subtask.id = safeId(null, `sub_${index}_${subIndex}`);
+          usedSubtaskIds.add(subtask.id);
+        });
+        return task;
+      }).filter(Boolean);
+    }
+
+    function normalizeTaskRecord(task, index = 0) {
+      if (!task || typeof task !== "object" || Array.isArray(task)) return null;
+      const priority = ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium";
+      const status = task.completed || task.status === "done"
+        ? "done"
+        : (["todo", "progress"].includes(task.status) ? task.status : "todo");
+      const estimated = Number(task.estimatedPomos);
+      const actual = Number(task.actualPomos);
+      const dueDate = typeof task.dueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.dueDate) ? task.dueDate : "";
+      const subtasks = Array.isArray(task.subtasks) ? task.subtasks.slice(0, 100).map((sub, subIndex) => {
+        if (!sub || typeof sub !== "object") return null;
+        return {
+          id: safeId(sub.id, `sub_${index}_${subIndex}`),
+          text: typeof sub.text === "string" ? sub.text.slice(0, 500) : "",
+          completed: Boolean(sub.completed)
+        };
+      }).filter(Boolean) : [];
+      return {
+        id: safeId(task.id, `task_${index}`),
+        text: typeof task.text === "string" ? task.text.slice(0, 500) : "",
+        dueDate,
+        subject: typeof task.subject === "string" ? task.subject.slice(0, 80) : "General Ops",
+        priority,
+        estimatedPomos: Number.isFinite(estimated) ? Math.min(10, Math.max(1, Math.round(estimated))) : 1,
+        actualPomos: Number.isFinite(actual) ? Math.min(10000, Math.max(0, Math.round(actual))) : 0,
+        completed: Boolean(task.completed) || status === "done",
+        status,
+        subtasks,
+        colorIndex: Number.isFinite(Number(task.colorIndex)) ? Number(task.colorIndex) : 0
+      };
+    }
+
+    function normalizeHistory(records) {
+      if (!Array.isArray(records)) return [];
+      return records.slice(0, 500).filter((entry) => entry && typeof entry === "object").map((entry) => ({
+        text: typeof entry.text === "string" ? entry.text.slice(0, 500) : "",
+        date: typeof entry.date === "string" ? entry.date.slice(0, 80) : ""
+      }));
+    }
+
+    function normalizeStudyData(data) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) return Object.create(null);
+      const clean = Object.create(null);
+      Object.entries(data).forEach(([date, count]) => {
+        const numericCount = Number(count);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(numericCount) && numericCount >= 0) {
+          clean[date] = Math.min(10000, Math.round(numericCount));
+        }
+      });
+      return clean;
+    }
+
+    function localDateKey(date = new Date()) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
 
     function initDatabase(callback) {
+      if (!window.indexedDB) {
+        loadLegacyLocalState();
+        toast("Browser storage is unavailable. Changes may not persist.");
+        callback();
+        return;
+      }
       const request = indexedDB.open("NexusCoreDatabase", 1);
       
       request.onupgradeneeded = function(e) {
@@ -628,9 +275,32 @@
       };
 
       request.onerror = function() {
-        toast("Database Error. Using Local Storage");
+        loadLegacyLocalState();
+        toast("Using browser storage fallback");
         callback();
       };
+    }
+
+    function loadLegacyLocalState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("studyTrackerState") || "null");
+        if (saved && typeof saved === "object") {
+          tasks = normalizeTaskRecords(saved.tasks);
+          history = normalizeHistory(saved.history);
+          sessionCount = Number.isFinite(Number(saved.sessionCount)) ? Math.max(0, Math.round(Number(saved.sessionCount))) : 0;
+          studyData = normalizeStudyData(saved.studyData);
+          currentView = saved.currentView === "kanban" ? "kanban" : "list";
+          return;
+        }
+        currentView = localStorage.getItem("ultra_preferredView") === "kanban" ? "kanban" : "list";
+        studyData = normalizeStudyData(JSON.parse(localStorage.getItem("ultra_studyData") || "{}"));
+      } catch (error) {
+        tasks = [];
+        history = [];
+        sessionCount = 0;
+        studyData = Object.create(null);
+        currentView = "list";
+      }
     }
 
     function loadSystemStateFromDB(callback) {
@@ -640,14 +310,20 @@
 
       getReq.onsuccess = function() {
         if (getReq.result) {
-          tasks = getReq.result.tasks || [];
-          history = getReq.result.history || [];
-          sessionCount = getReq.result.sessionCount || 0;
-          studyData = getReq.result.studyData || {};
-          currentView = getReq.result.currentView || 'list';
+          const state = getReq.result;
+          tasks = normalizeTaskRecords(state.tasks);
+          history = normalizeHistory(state.history);
+          sessionCount = Number.isFinite(Number(state.sessionCount)) ? Math.max(0, Math.round(Number(state.sessionCount))) : 0;
+          studyData = normalizeStudyData(state.studyData);
+          currentView = state.currentView === "kanban" ? "kanban" : "list";
         } else {
-          currentView = localStorage.getItem("ultra_preferredView") || 'list';
-          studyData = JSON.parse(localStorage.getItem("ultra_studyData")) || {};
+          try {
+            currentView = localStorage.getItem("ultra_preferredView") === "kanban" ? "kanban" : "list";
+            studyData = normalizeStudyData(JSON.parse(localStorage.getItem("ultra_studyData") || "{}"));
+          } catch (error) {
+            currentView = "list";
+            studyData = Object.create(null);
+          }
         }
         callback();
       };
@@ -655,7 +331,14 @@
     }
 
     function saveStateToDatabase() {
-      if (!db) return;
+      if (!db) {
+        try {
+          localStorage.setItem("studyTrackerState", JSON.stringify({ tasks, history, sessionCount, studyData, currentView }));
+        } catch (error) {
+          toast("Could not save changes in this browser");
+        }
+        return;
+      }
       const transaction = db.transaction(["system_state"], "readwrite");
       const store = transaction.objectStore("system_state");
       store.put({
@@ -676,24 +359,28 @@
     }
 
     function switchView(viewType) {
-      currentView = viewType;
+      currentView = viewType === "kanban" ? "kanban" : "list";
       document.getElementById("listViewBtn").classList.remove("active");
       document.getElementById("kanbanViewBtn").classList.remove("active");
       
-      if(viewType === 'list') document.getElementById("listViewBtn").classList.add("active");
-      else document.getElementById("kanbanViewBtn").classList.add("active");
+      document.getElementById("listViewBtn").classList.toggle("active", currentView === "list");
+      document.getElementById("kanbanViewBtn").classList.toggle("active", currentView === "kanban");
+      document.getElementById("listViewBtn").setAttribute("aria-pressed", String(currentView === "list"));
+      document.getElementById("kanbanViewBtn").setAttribute("aria-pressed", String(currentView === "kanban"));
       
       saveStateToDatabase();
       renderTasks();
     }
 
     function setTimerMode(mode) {
+      if (!["work", "short", "long"].includes(mode)) return;
       activeMode = mode;
       pauseTimer();
-      document.getElementById("mode-work").classList.remove("active");
-      document.getElementById("mode-short").classList.remove("active");
-      document.getElementById("mode-long").classList.remove("active");
-      document.getElementById(`mode-${mode}`).classList.add("active");
+      ["work", "short", "long"].forEach((name) => {
+        const button = document.getElementById(`mode-${name}`);
+        button.classList.toggle("active", name === mode);
+        button.setAttribute("aria-pressed", String(name === mode));
+      });
 
       if (mode === 'work') timerDuration = 25 * 60;
       else if (mode === 'short') timerDuration = 5 * 60;
@@ -704,14 +391,13 @@
     }
 
     function addTask() {
-      const text = document.getElementById("taskInput").value;
+      const text = document.getElementById("taskInput").value.trim().slice(0, 500);
       if (text.trim() === "") return;
 
       const dueDate = document.getElementById("dueDate").value;
-      const subject = document.getElementById("subject").value.trim() || "General Ops";
+      const subject = document.getElementById("subject").value.trim().slice(0, 80) || "General";
       const priority = document.getElementById("priority").value;
-      const estimatedPomos = parseInt(document.getElementById("estimatedPomos").value) || 1;
-      const colorIndex = Math.floor(Math.random() * colors.length);
+      const estimatedPomos = Math.min(10, Math.max(1, parseInt(document.getElementById("estimatedPomos").value, 10) || 1));
 
       tasks.unshift({
         id: 'task_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
@@ -724,7 +410,7 @@
         completed: false,
         status: 'todo', 
         subtasks: [],
-        colorIndex
+        colorIndex: 0
       });
 
       document.getElementById("taskInput").value = "";
@@ -735,18 +421,17 @@
       saveStateToDatabase();
       populateSubjectDropdownFilter();
       renderTasks();
-      toast("Task Added Successfully");
+      toast("Task added");
     }
 
     function populateSubjectDropdownFilter() {
       const drop = document.getElementById("filterSubject");
       const currentSelection = drop.value;
-      drop.innerHTML = '<option value="all">All Subjects</option>';
-      
-      let set = new Set();
-      tasks.forEach(t => { if(t.subject) set.add(t.subject); });
-      set.forEach(subj => { drop.innerHTML += `<option value="${subj}">${subj}</option>`; });
+      drop.replaceChildren(new Option("All subjects", "all"));
+      const set = new Set(tasks.map((task) => task.subject).filter(Boolean));
+      set.forEach((subject) => drop.add(new Option(subject, subject)));
       drop.value = currentSelection;
+      if (drop.value !== currentSelection) drop.value = "all";
     }
 
     function addSubtask(taskId) {
@@ -794,10 +479,10 @@
 
     function logExecutionHistory(taskText) {
       history.unshift({ text: taskText, date: new Date().toLocaleString() });
-      const today = new Date().toISOString().split("T")[0];
+      const today = localDateKey();
       studyData[today] = (studyData[today] || 0) + 1;
       saveStateToDatabase();
-      toast("Task Completed");
+      toast("Task completed");
     }
 
     function toggleTask(taskId) {
@@ -822,56 +507,60 @@
       saveStateToDatabase();
       populateSubjectDropdownFilter();
       renderTasks();
-      toast("Task Deleted");
+      toast("Task deleted");
     }
 
     function generateTaskCardMarkup(task) {
-      const bgColor = colors[task.colorIndex ?? 0];
-      const textColor = textColors[task.colorIndex ?? 0];
-      let subtaskMarkup = '';
+      const taskId = escapeHTML(task.id);
+      const taskText = escapeHTML(task.text);
+      const subject = escapeHTML(task.subject);
+      const dueDate = escapeHTML(task.dueDate || "No due date");
+      const priority = ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium";
+      let subtaskMarkup = "";
 
       task.subtasks.forEach(sub => {
+        const subtaskId = escapeHTML(sub.id);
         subtaskMarkup += `
           <div class="subtask-item">
-            <input type="checkbox" ${sub.completed ? 'checked' : ''} onchange="toggleSubtask('${task.id}', '${sub.id}')">
-            <span class="${sub.completed ? 'completed' : ''}">${sub.text}</span>
+            <input type="checkbox" ${sub.completed ? "checked" : ""} onchange="toggleSubtask('${task.id}', '${sub.id}')" aria-label="Mark subtask complete">
+            <span class="${sub.completed ? "completed" : ""}">${escapeHTML(sub.text)}</span>
           </div>
         `;
       });
 
-      const budgetPercent = Math.min(100, (task.actualPomos / (task.estimatedPomos || 1)) * 100);
+      const budgetPercent = Math.min(100, Math.max(0, (task.actualPomos / (task.estimatedPomos || 1)) * 100));
 
       return `
-        <div class="task" draggable="true" ondragstart="handleDragStart(event, '${task.id}')" ondragend="handleDragEnd(event)" id="card_${task.id}">
+        <article class="task" draggable="true" ondragstart="handleDragStart(event, '${taskId}')" ondragend="handleDragEnd(event)" id="card_${taskId}">
           <div class="task-row-main">
-            <div style="width: 100%;">
-              <div class="task-title ${task.completed ? 'completed' : ''}">${task.text}</div>
+            <div>
+              <div class="task-title ${task.completed ? "completed" : ""}">${taskText}</div>
               <div class="meta">
-                <span>📅 Due: ${task.dueDate || 'Immediate Action Loop'}</span>
-                <span>⏱️ Pomo Metric: <b>${task.actualPomos}/${task.estimatedPomos}</b></span>
+                <span>Due ${dueDate}</span>
+                <span>Focus sets <b>${task.actualPomos}/${task.estimatedPomos}</b></span>
               </div>
               <div class="time-budget-bar">
-                <div class="time-budget-fill" style="width: ${budgetPercent}%; background:${task.actualPomos > task.estimatedPomos ? 'var(--red)' : 'var(--purple)'}"></div>
+                <div class="time-budget-fill" style="width: ${budgetPercent}%"></div>
               </div>
-              <div class="tags" style="margin-top:10px;">
-                <span class="tag" style="background:${bgColor}; color:${textColor};">${task.subject}</span>
-                <span class="tag ${task.priority.toLowerCase()}">${task.priority}</span>
+              <div class="tags">
+                <span class="tag subject-tag">${subject}</span>
+                <span class="tag ${priority}">${priority} priority</span>
               </div>
             </div>
           </div>
           <div class="subtask-wrapper">
-            <div style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; margin-bottom:5px;">Checkpoint Milestones</div>
+            <div class="subtask-heading">Subtasks</div>
             ${subtaskMarkup}
             <div class="subtask-input-group">
-              <input type="text" id="subInput_${task.id}" placeholder="Append subtask criteria layer...">
-              <button class="btn" style="padding:6px 12px; font-size:11px; border-radius:10px;" onclick="addSubtask('${task.id}')">+</button>
+              <input type="text" id="subInput_${taskId}" placeholder="Add a subtask" aria-label="Add a subtask to this task" autocomplete="off">
+              <button class="btn" type="button" onclick="addSubtask('${task.id}')">Add</button>
             </div>
           </div>
           <div class="task-buttons">
-            <button class="complete-btn" onclick="toggleTask('${task.id}')">✓ Toggle Checked</button>
-            <button class="delete-btn" onclick="deleteTask('${task.id}')">✕ Clear Node</button>
+            <button class="complete-btn" type="button" onclick="toggleTask('${task.id}')">${task.completed ? "Reopen" : "Complete"}</button>
+            <button class="delete-btn" type="button" onclick="deleteTask('${task.id}')">Delete</button>
           </div>
-        </div>
+        </article>
       `;
     }
 
@@ -918,7 +607,11 @@
 
       if (currentView === 'list') {
         let markup = '<div class="task-list">';
-        if(filtered.length === 0) markup += `<div style="padding:40px; color:var(--muted); text-align:center; font-weight:700;">No structured nodes registered.</div>`;
+        if(filtered.length === 0) {
+          const message = tasks.length === 0 ? "Nothing on your list yet" : "No tasks match these filters";
+          const detail = tasks.length === 0 ? "Add a study task above to get started." : "Try a different search or filter.";
+          markup += `<div class="empty-state"><strong>${message}</strong><p>${detail}</p></div>`;
+        }
         filtered.forEach(t => { markup += generateTaskCardMarkup(t); });
         markup += '</div>';
         container.innerHTML = markup;
@@ -930,15 +623,15 @@
         container.innerHTML = `
           <div class="kanban-board">
             <div class="kanban-col" id="col_todo" ondragover="allowKanbanDrop(event)" ondragenter="handleKanbanDragEnter(event, 'todo')" ondragleave="handleKanbanDragLeave(event, 'todo')" ondrop="handleKanbanDrop(event, 'todo')">
-              <h3>To Do <span>${todoTasks.length}</span></h3>
+              <div class="kanban-col-head"><h3>To do</h3><span class="kanban-col-count">${todoTasks.length}</span></div>
               <div class="kanban-cards">${todoTasks.map(t => generateTaskCardMarkup(t)).join('')}</div>
             </div>
             <div class="kanban-col" id="col_progress" ondragover="allowKanbanDrop(event)" ondragenter="handleKanbanDragEnter(event, 'progress')" ondragleave="handleKanbanDragLeave(event, 'progress')" ondrop="handleKanbanDrop(event, 'progress')">
-              <h3>In Progress <span>${progressTasks.length}</span></h3>
+              <div class="kanban-col-head"><h3>In progress</h3><span class="kanban-col-count">${progressTasks.length}</span></div>
               <div class="kanban-cards">${progressTasks.map(t => generateTaskCardMarkup(t)).join('')}</div>
             </div>
             <div class="kanban-col" id="col_done" ondragover="allowKanbanDrop(event)" ondragenter="handleKanbanDragEnter(event, 'done')" ondragleave="handleKanbanDragLeave(event, 'done')" ondrop="handleKanbanDrop(event, 'done')">
-              <h3>Done <span>${doneTasks.length}</span></h3>
+              <div class="kanban-col-head"><h3>Done</h3><span class="kanban-col-count">${doneTasks.length}</span></div>
               <div class="kanban-cards">${doneTasks.map(t => generateTaskCardMarkup(t)).join('')}</div>
             </div>
           </div>
@@ -959,28 +652,27 @@
 
       document.getElementById("progressFill").style.width = efficiency + "%";
       document.getElementById("progressText").innerText = efficiency + "%";
+      document.querySelector(".progress-bg").setAttribute("aria-valuenow", String(efficiency));
 
-      
       const historyBox = document.getElementById("history");
-      historyBox.innerHTML = '';
-      if(history.length === 0) historyBox.innerHTML = '<div style="color:var(--muted); font-size:13px; font-weight:600;">System logs currently idling...</div>';
+      historyBox.innerHTML = "";
+      if(history.length === 0) historyBox.innerHTML = '<div class="empty-state"><p>No completed tasks yet.</p></div>';
       history.slice(0, 5).forEach(h => {
         historyBox.innerHTML += `
           <div class="history-item">
-            <div style="color:var(--blue); font-size:11px; margin-bottom:4px;">${h.date}</div>
-            <div>${h.text}</div>
+            <time class="history-date">${escapeHTML(h.date)}</time>
+            <div>${escapeHTML(h.text)}</div>
           </div>
         `;
       });
 
-     
       const insightEl = document.getElementById("insight");
       if(total === 0) {
-        insightEl.innerText = "Awaiting deployment parameters. Load metrics to populate algorithmic forecasting telemetry graphs.";
+        insightEl.innerText = "Add a task to see how your work is moving.";
       } else if (efficiency > 70) {
-        insightEl.innerText = "High-velocity production curve detected. Process operational nodes without expanding core task load vectors.";
+        insightEl.innerText = "Most of your tasks are complete. Keep your next session focused.";
       } else {
-        insightEl.innerText = "System latency alert. Tasks are accumulating in the backlog thread faster than verified checkouts.";
+        insightEl.innerText = "Choose one unfinished task and make its next step small.";
       }
 
       renderHeatmap();
@@ -991,68 +683,96 @@
       const mapEl = document.getElementById("heatmap");
       mapEl.innerHTML = '';
       
-      let dates = [];
+      const dates = [];
       for(let i=34; i>=0; i--) {
         let d = new Date();
         d.setDate(d.getDate() - i);
-        dates.push(d.toISOString().split('T')[0]);
+        dates.push(localDateKey(d));
       }
 
-      dates.forEach(dayStr => {
+      mapEl.innerHTML = dates.map((dayStr) => {
         const score = studyData[dayStr] || 0;
         let lvl = 0;
         if(score >= 5) lvl = 3;
         else if(score >= 3) lvl = 2;
         else if(score >= 1) lvl = 1;
-
-        mapEl.innerHTML += `<div class="box level${lvl}" title="${dayStr} : ${score} Ops Loaded"></div>`;
-      });
+        return `<div class="box level${lvl}" title="${dayStr}: ${score} completed tasks" aria-label="${dayStr}: ${score} completed tasks"></div>`;
+      }).join("");
     }
 
     function renderTelemetryChart() {
       const canvas = document.getElementById("chart");
       if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = rect.width;
+      const height = 240;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
 
-      let datasets = [0, 0, 0, 0, 0, 0, 0];
-      for(let i=0; i<7; i++) {
-        let d = new Date();
-        d.setDate(d.getDate() - i);
-        let key = d.toISOString().split('T')[0];
-        datasets[6 - i] = studyData[key] || 0;
+      const days = [];
+      for(let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const key = localDateKey(date);
+        days.push({ label: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date), count: studyData[key] || 0 });
       }
 
-      ctx.strokeStyle = '#3b82f6';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      
-      const stepX = canvas.width / 8;
-      const maxVal = Math.max(...datasets, 4);
-      
-      datasets.forEach((val, index) => {
-        const x = stepX * (index + 1);
-        const y = canvas.height - 40 - ((val / maxVal) * (canvas.height - 80));
-        if(index === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      const style = getComputedStyle(document.body);
+      const rule = style.getPropertyValue("--color-rule").trim();
+      const muted = style.getPropertyValue("--color-muted").trim();
+      const accent = style.getPropertyValue("--color-accent").trim();
+      const left = 28, right = 12, top = 18, bottom = 34;
+      const chartWidth = width - left - right;
+      const chartHeight = height - top - bottom;
+      const maxVal = Math.max(...days.map((day) => day.count), 1);
+
+      ctx.strokeStyle = rule;
+      ctx.lineWidth = 1;
+      [0, 0.5, 1].forEach((fraction) => {
+        const y = top + chartHeight * fraction;
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
       });
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      const points = days.map((day, index) => ({
+        x: left + (chartWidth / 6) * index,
+        y: top + chartHeight - (day.count / maxVal) * chartHeight
+      }));
+      points.forEach((point, index) => index === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y));
       ctx.stroke();
 
-      // UI Frame Nodes Graph Lines
-      ctx.fillStyle = '#64748b';
-      ctx.font = 'bold 10px Inter, sans-serif';
-      for(let i=0; i<7; i++) {
-        ctx.fillText("T-" + (6-i) + "d", stepX * (i + 1) - 10, canvas.height - 15);
-      }
+      ctx.fillStyle = accent;
+      points.forEach((point) => { ctx.beginPath(); ctx.arc(point.x, point.y, 3.5, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = muted;
+      ctx.font = "12px Instrument Sans, sans-serif";
+      ctx.textAlign = "center";
+      days.forEach((day, index) => ctx.fillText(day.label, points[index].x, height - 10));
+      canvas.setAttribute("aria-label", `Completed tasks over the last seven days: ${days.map((day) => `${day.label} ${day.count}`).join(", ")}`);
     }
 
     function checkAudioContext() {
       if(!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) return false;
+        audioCtx = new AudioContextConstructor();
         mainGainNode = audioCtx.createGain();
         mainGainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
         mainGainNode.connect(audioCtx.destination);
       }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return true;
     }
 
     function updateVolume() {
@@ -1063,7 +783,11 @@
     }
 
     function toggleAmbientNoise() {
-      checkAudioContext();
+      if (!checkAudioContext()) {
+        document.getElementById("ambientSound").value = "none";
+        toast("Audio is not available in this browser");
+        return;
+      }
       const type = document.getElementById("ambientSound").value;
 
       if (ambientNode) { try { ambientNode.stop(); } catch(e){} ambientNode = null; }
@@ -1132,18 +856,20 @@
       function render() {
         visualizerAnim = requestAnimationFrame(render);
         analyser.getByteFrequencyData(dataArray);
-        ctx.fillStyle = 'rgba(11, 15, 25, 0.2)';
-        ctx.fillRect(0, 0, v.width, v.height);
+        ctx.clearRect(0, 0, v.width, v.height);
 
         const barWidth = (v.width / bufferLength) * 2.5;
+        const accent = getComputedStyle(document.body).getPropertyValue("--color-band-accent").trim();
         let x = 0;
 
         for(let i = 0; i < bufferLength; i++) {
           const barHeight = dataArray[i] / 4;
-          ctx.fillStyle = 'rgba(59, 130, 246, ' + (barHeight/40 + 0.2) + ')';
+          ctx.globalAlpha = Math.min(1, barHeight / 40 + 0.2);
+          ctx.fillStyle = accent;
           ctx.fillRect(x, v.height - barHeight, barWidth - 2, barHeight);
           x += barWidth;
         }
+        ctx.globalAlpha = 1;
       }
       render();
     }
@@ -1161,7 +887,8 @@
 
     function startTimer() {
       if (timer) return;
-      checkAudioContext();
+      const wantsAudio = document.getElementById("soundToggle").checked || document.getElementById("ambientSound").value !== "none";
+      if (wantsAudio && !checkAudioContext()) toast("Audio is not available in this browser");
       timer = setInterval(() => {
         if(time > 0) {
           time--;
@@ -1187,7 +914,7 @@
       pauseTimer();
       if(activeMode === 'work') {
         sessionCount++;
-        toast("Incremental Telemetry Checkpoint Logged");
+        toast("Focus session complete");
 
         
         if(tasks.length > 0) {
@@ -1196,7 +923,7 @@
         }
         setTimerMode('short');
       } else {
-        toast("Relaxation run complete. Re-initializing working parameters.");
+        toast("Break complete");
         setTimerMode('work');
       }
       saveStateToDatabase();
@@ -1206,7 +933,7 @@
 
     function triggerAlertSignal() {
       if(!document.getElementById("soundToggle").checked) return;
-      checkAudioContext();
+      if (!checkAudioContext()) return;
       let osc = audioCtx.createOscillator();
       let alertGain = audioCtx.createGain();
       
@@ -1225,59 +952,98 @@
 
     function toggleTheme() {
       document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      const button = document.getElementById("themeToggle");
+      button.textContent = isDark ? "Use light theme" : "Use dark theme";
+      renderTelemetryChart();
     }
 
-  
+    function csvCell(value) {
+      let text = String(value ?? "");
+      if (/^[\s]*[=+\-@\t\r]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
     function exportCSV() {
       let rows = [["Task ID", "Task Content", "Due Date", "Subject Group", "Priority Weight", "Pomos Complete", "Pomos Target", "Checked State"]];
       tasks.forEach(t => {
-        rows.push([t.id, `"${t.text.replace(/"/g, '""')}"`, t.dueDate, t.subject, t.priority, t.actualPomos, t.estimatedPomos, t.completed]);
+        rows.push([t.id, t.text, t.dueDate, t.subject, t.priority, t.actualPomos, t.estimatedPomos, t.completed]);
       });
       
-      let csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
-      let encodedUri = encodeURI(csvContent);
+      const csvContent = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+      const fileUrl = URL.createObjectURL(new Blob(["\uFEFF", csvContent], { type: "text/csv;charset=utf-8" }));
       let link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
+      link.setAttribute("href", fileUrl);
       link.setAttribute("download", `StudyTracker_DataMatrix_${Date.now()}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast("Spreadsheet Dataset Compiled Successfully");
+      URL.revokeObjectURL(fileUrl);
+      toast("CSV downloaded");
     }
 
     function exportJSON() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+      const data = JSON.stringify({
         tasks, history, sessionCount, studyData, version: "3.0"
-      }));
+      }, null, 2);
+      const fileUrl = URL.createObjectURL(new Blob([data], { type: "application/json" }));
       let dlAnchorElem = document.createElement('a');
-      dlAnchorElem.setAttribute("href", dataStr);
+      dlAnchorElem.setAttribute("href", fileUrl);
       dlAnchorElem.setAttribute("download", `Backup_Config_Map_${Date.now()}.json`);
+      document.body.appendChild(dlAnchorElem);
       dlAnchorElem.click();
-      toast("Configuration JSON Matrix Array Backup Complete");
+      dlAnchorElem.remove();
+      URL.revokeObjectURL(fileUrl);
+      toast("Backup downloaded");
     }
 
     function importJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        toast("Backup files must be smaller than 10 MB");
+        event.target.value = "";
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
-          tasks = parsed.tasks || [];
-          history = parsed.history || [];
-          sessionCount = parsed.sessionCount || 0;
-          studyData = parsed.studyData || {};
+          if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.tasks)) throw new Error("Invalid backup format");
+          tasks = normalizeTaskRecords(parsed.tasks);
+          history = normalizeHistory(parsed.history);
+          sessionCount = Number.isFinite(Number(parsed.sessionCount)) ? Math.max(0, Math.round(Number(parsed.sessionCount))) : 0;
+          studyData = normalizeStudyData(parsed.studyData);
           
           saveStateToDatabase();
           populateSubjectDropdownFilter();
           renderTasks();
-          toast("System Restored From JSON Core Map");
+          toast("Study data restored");
         } catch(err) {
-          toast("Fatal mapping syntax parse errors during state extraction.");
+          toast("That file is not a valid Study Tracker backup");
+        } finally {
+          event.target.value = "";
         }
       };
       reader.readAsText(file);
     }
+
+    document.getElementById("taskInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addTask();
+      }
+    });
+
+    document.getElementById("viewContainer").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.target.id.startsWith("subInput_")) {
+        event.preventDefault();
+        addSubtask(event.target.id.slice("subInput_".length));
+      }
+    });
+
+    window.addEventListener("resize", () => renderTelemetryChart());
 
     window.onload = function() {
       initDatabase(() => {
@@ -1287,5 +1053,6 @@
       });
     };
   </script>
+  <script src="vendor/vanta-init.js" defer></script>
 </body>
 </html>
